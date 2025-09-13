@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: circuit breaker-demo
+
+resource.url: http://localhost:1914
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 5
+        slow-call-duration-threshold: 1s
+        slow-call-rate-threshold: 50
+        failure-rate-threshold: 50
+        minimum-number-of-calls: 5
+        max-wait-duration-in-half-open-state: 60s
+        permitted-number-of-calls-in-half-open-state: 5
+        wait-duration-in-open-state: 60s
+  bulkhead:
+    configs:
+      default:
+        max-concurrent-calls: 4
+        max-wait-duration: 0s
+
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 10s
+        cancel-running-future: true
+    instances:
+      demo:
+        timeout-duration: 3s
+        cancel-running-future: true
+  ratelimiter:
+    instances:
+      demo:
+        limit-for-period: 5
+        limit-refresh-period: 60s
+        timeout-duration: 0s
+    metrics:
+      enabled: true
+    limiters:
+      resource-client:
+        register-health-indicator: true
+        limit-for-period: 5
+        limit-refresh-period: 60s
+        timeout-duration: 0s
+  retry:
+    configs:
+      default:
+        max-attempts: 3
+        retry-exception-predicate: dev.dimo.ss.circuit.breaker.config.RetryExceptionPredicate
+
+
